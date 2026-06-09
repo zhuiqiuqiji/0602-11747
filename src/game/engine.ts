@@ -99,10 +99,8 @@ export function updateGame(state: GameState, keys: KeyState, dt: number): void {
   }
 
   for (const car of state.cars) {
-    const deform = checkFenceCollision(car, state.fieldWidth, state.fieldHeight, PADDING)
-    if (deform) {
-      state.fenceDeforms.push(deform)
-    }
+    const deforms = checkFenceCollision(car, state.fieldWidth, state.fieldHeight, PADDING)
+    state.fenceDeforms.push(...deforms)
   }
 
   updateParticles(state.particles, dt)

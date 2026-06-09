@@ -183,7 +183,6 @@ function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, outerR:
 function drawParticles(ctx: CanvasRenderingContext2D, particles: Particle[]): void {
   for (const p of particles) {
     const alpha = p.life / p.maxLife
-    ctx.fillStyle = p.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba').replace('#', '')
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.shadowColor = p.color

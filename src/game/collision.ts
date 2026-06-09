@@ -5,7 +5,7 @@ export interface CollisionResult {
   victim: number
   particles: Particle[]
   scorePopup: ScorePopup | null
-  fenceDeform: FenceDeform | null
+  fenceDeform: FenceDeform[]
 }
 
 export function checkCarCollision(
@@ -46,10 +46,10 @@ export function checkCarCollision(
   carB.velocityX += impulse * nx
   carB.velocityY += impulse * ny
 
-  const speedA = Math.sqrt(carA.velocityX ** 2 + carA.velocityY ** 2)
-  const speedB = Math.sqrt(carB.velocityX ** 2 + carB.velocityY ** 2)
+  const approachA = carA.velocityX * nx + carA.velocityY * ny
+  const approachB = -(carB.velocityX * nx + carB.velocityY * ny)
 
-  const attackerId = speedA >= speedB ? carA.id : carB.id
+  const attackerId = approachA >= approachB ? carA.id : carB.id
   const victimCar = attackerId === carA.id ? carB : carA
 
   victimCar.isStunned = true
@@ -93,7 +93,7 @@ export function checkCarCollision(
       victim: victimCar.id,
       particles,
       scorePopup,
-      fenceDeform: null,
+      fenceDeform: [],
     },
   }
 }
@@ -103,37 +103,37 @@ export function checkFenceCollision(
   fieldWidth: number,
   fieldHeight: number,
   padding: number
-): FenceDeform | null {
+): FenceDeform[] {
   const left = padding + car.radius
   const right = fieldWidth - padding - car.radius
   const top = padding + car.radius
   const bottom = fieldHeight - padding - car.radius
-  let deform: FenceDeform | null = null
+  const deforms: FenceDeform[] = []
 
   if (car.x < left) {
     car.x = left
     const intensity = Math.abs(car.velocityX) * 0.5
     car.velocityX = Math.abs(car.velocityX) * 0.7
-    deform = { x: car.x - car.radius, y: car.y, intensity, decay: 1.0, side: 'left' }
+    deforms.push({ x: car.x - car.radius, y: car.y, intensity, decay: 1.0, side: 'left' })
   }
   if (car.x > right) {
     car.x = right
     const intensity = Math.abs(car.velocityX) * 0.5
     car.velocityX = -Math.abs(car.velocityX) * 0.7
-    deform = { x: car.x + car.radius, y: car.y, intensity, decay: 1.0, side: 'right' }
+    deforms.push({ x: car.x + car.radius, y: car.y, intensity, decay: 1.0, side: 'right' })
   }
   if (car.y < top) {
     car.y = top
     const intensity = Math.abs(car.velocityY) * 0.5
     car.velocityY = Math.abs(car.velocityY) * 0.7
-    deform = { x: car.x, y: car.y - car.radius, intensity, decay: 1.0, side: 'top' }
+    deforms.push({ x: car.x, y: car.y - car.radius, intensity, decay: 1.0, side: 'top' })
   }
   if (car.y > bottom) {
     car.y = bottom
     const intensity = Math.abs(car.velocityY) * 0.5
     car.velocityY = -Math.abs(car.velocityY) * 0.7
-    deform = { x: car.x, y: car.y + car.radius, intensity, decay: 1.0, side: 'bottom' }
+    deforms.push({ x: car.x, y: car.y + car.radius, intensity, decay: 1.0, side: 'bottom' })
   }
 
-  return deform
+  return deforms
 }
