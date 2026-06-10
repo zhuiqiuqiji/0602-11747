@@ -1,5 +1,5 @@
 import { ref, type Ref, onUnmounted } from 'vue'
-import type { GameState, KeyState } from '@/game/types'
+import type { GameState, KeyState, GameConfig } from '@/game/types'
 import { createGameState, updateGame, renderGame } from '@/game/engine'
 
 export function useGameLoop(canvasRef: Ref<HTMLCanvasElement | null>, keysRef: Ref<KeyState>) {
@@ -9,8 +9,8 @@ export function useGameLoop(canvasRef: Ref<HTMLCanvasElement | null>, keysRef: R
   let lastTime = 0
   let gameTime = 0
 
-  function initGame(width: number, height: number) {
-    gameState.value = createGameState(width, height)
+  function initGame(width: number, height: number, config: GameConfig) {
+    gameState.value = createGameState(width, height, config)
     gameTime = 0
   }
 
@@ -20,10 +20,10 @@ export function useGameLoop(canvasRef: Ref<HTMLCanvasElement | null>, keysRef: R
     }
   }
 
-  function resetGame() {
+  function resetGame(config: GameConfig) {
     if (gameState.value) {
       const { fieldWidth, fieldHeight } = gameState.value
-      gameState.value = createGameState(fieldWidth, fieldHeight)
+      gameState.value = createGameState(fieldWidth, fieldHeight, config)
       gameTime = 0
     }
   }
