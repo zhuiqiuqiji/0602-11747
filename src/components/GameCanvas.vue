@@ -83,6 +83,7 @@ watch(() => props.phase, (newPhase) => {
     startGame()
   } else if (newPhase === 'countdown') {
     resetGame(props.config)
+    startLoop()
   }
 })
 </script>

@@ -35,6 +35,7 @@ export function useGameLoop(canvasRef: Ref<HTMLCanvasElement | null>, keysRef: R
     lastTime = timestamp
     gameTime += dt
 
+    const phase = gameState.value.phase
     updateGame(gameState.value, keysRef.value, dt)
 
     const canvas = canvasRef.value
@@ -43,6 +44,14 @@ export function useGameLoop(canvasRef: Ref<HTMLCanvasElement | null>, keysRef: R
       if (ctx) {
         renderGame(ctx, gameState.value, gameTime)
       }
+    }
+
+    if (gameState.value.phase === 'ended' && phase !== 'ended') {
+      return
+    }
+
+    if (gameState.value.phase === 'ended') {
+      return
     }
 
     animFrameId = requestAnimationFrame(gameLoop)
@@ -58,6 +67,7 @@ export function useGameLoop(canvasRef: Ref<HTMLCanvasElement | null>, keysRef: R
     isRunning.value = false
     if (animFrameId) {
       cancelAnimationFrame(animFrameId)
+      animFrameId = 0
     }
   }
 
